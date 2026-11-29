@@ -13,7 +13,8 @@ func (as Addresses) String() string {
 	var s strings.Builder
 	s.WriteString(as[0].String())
 	for i := 1; i < len(as); i++ {
-		s.WriteString("," + as[i].String())
+		s.WriteString(",")
+		s.WriteString(as[i].String())
 	}
 	return s.String()
 }

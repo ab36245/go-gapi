@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"os/exec"
 	"strconv"
 
+	"github.com/pkg/browser"
 	"golang.org/x/oauth2"
 )
 
@@ -22,9 +22,13 @@ func codeClient(config *oauth2.Config) error {
 	url := config.AuthCodeURL("state-token", oauth2.AccessTypeOffline)
 
 	// TODO: this will only work on a mac!
-	cmd := exec.Command("open", url)
+	// cmd := exec.Command("open", url)
+	// if err := cmd.Run(); err != nil {
+	// 	return fmt.Errorf("could not start browser: %w", err)
+	// }
+	// return nil
 
-	if err := cmd.Run(); err != nil {
+	if err := browser.OpenURL(url); err != nil {
 		return fmt.Errorf("could not start browser: %w", err)
 	}
 	return nil

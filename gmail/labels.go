@@ -5,6 +5,10 @@ import (
 	"strings"
 )
 
+func (c *Client) Labels() Labels {
+	return c.labels
+}
+
 func getLabels(client *Client) (Labels, error) {
 	req := client.gservice.Users.Labels.List("me")
 	res, err := req.Do()

@@ -16,6 +16,56 @@ import (
 	"github.com/ab36245/go-mimeext"
 )
 
+func (c *Client) Msg(id string) (*Msg, error) {
+	var gmessage *gmail.Message
+	{
+		req := c.gservice.Users.Messages.Get("me", id)
+		var err error
+		gmessage, err = req.Do()
+		if err != nil {
+			return nil, fmt.Errorf("can't get message id %s: %w", id, err)
+		}
+	}
+
+	msg := &Msg{
+		client:   c,
+		gmessage: gmessage,
+	}
+
+	{
+		var getParts func(gpart *gmail.MessagePart) error
+		getParts = func(gpart *gmail.MessagePart) error {
+			if gpart.PartId == "" || gpart.Body.Size > 0 {
+				part := Part{
+					msg:   msg,
+					gpart: gpart,
+				}
+				for _, gheader := range gpart.Headers {
+					header := Header{
+						Name:  gheader.Name,
+						Value: gheader.Value,
+					}
+					part.headers = append(part.headers, header)
+				}
+				msg.parts = append(msg.parts, part)
+			}
+			if len(gpart.Parts) > 0 {
+				for _, subpart := range gpart.Parts {
+					if err := getParts(subpart); err != nil {
+						return err
+					}
+				}
+			}
+			return nil
+		}
+		if err := getParts(gmessage.Payload); err != nil {
+			return nil, err
+		}
+	}
+
+	return msg, nil
+}
+
 type Msg struct {
 	client   *Client
 	gmessage *gmail.Message
